@@ -4,7 +4,7 @@ set -e -o pipefail
 
 source /usr/local/lib/entrypoint.sh
 
-APT_ARCHITECTURES="${APT_ARCHITECTURES:=amd64}"
+APT_ARCHITECTURES="${APT_ARCHITECTURES:=$(dpkg --print-architecture)}"
 APT_ARCHIVE_TYPE="${APT_ARCHIVE_TYPE:=deb deb-src}"
 APT_KEYSERVER="${APT_KEYSERVER:=keyserver.ubuntu.com}"
 APT_KEYRING_PATH="${APT_KEYRING_PATH:=/etc/apt/keyrings}"
