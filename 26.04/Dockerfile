@@ -15,6 +15,10 @@ LABEL \
 # hadolint ignore=DL3002
 USER root
 
+# Reserve UID and GID 1000 for derived images.
+RUN if getent passwd ubuntu > /dev/null ; then userdel --remove ubuntu; fi && \
+	if getent group ubuntu > /dev/null ; then groupdel ubuntu; fi
+
 # Install packages, download files ...
 COPY apt-add-repo docker-* entrypoint healthcheck /sbin/
 COPY entrypoint.sh /usr/local/lib/
