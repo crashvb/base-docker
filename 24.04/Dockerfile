@@ -20,9 +20,22 @@ RUN if getent passwd ubuntu > /dev/null ; then userdel --remove ubuntu; fi && \
 	if getent group ubuntu > /dev/null ; then groupdel ubuntu; fi
 
 # Install packages, download files ...
-COPY apt-add-repo docker-* entrypoint healthcheck /sbin/
-COPY entrypoint.sh /usr/local/lib/
-RUN docker-apt apt-transport-https ca-certificates curl gettext-base pwgen wget vim
+COPY crashvb-server27nw.sources /tmp/
+RUN apt-get update && \
+	apt-get install --no-install-recommends --yes \
+		ca-certificates && \
+	mv /tmp/crashvb-server27nw.sources /etc/apt/sources.list.d/ && \
+	apt-get update && \
+	apt-get install --no-install-recommends --yes \
+		curl \
+		docker-apt \
+		docker-entrypoint \
+		docker-healthcheck \
+		gettext-base \
+		pwgen \
+		vim \
+		wget && \
+	docker-apt-clean
 
 # Configure: bash profile
 RUN sed --in-place --expression="/^HISTSIZE/s/1000/9999/" --expression="/^HISTFILESIZE/s/2000/99999/" /root/.bashrc && \
@@ -32,10 +45,10 @@ RUN sed --in-place --expression="/^HISTSIZE/s/1000/9999/" --expression="/^HISTFI
 
 # Configure: entrypoint, ca-certificates
 # hadolint ignore=SC2174
-RUN mkdir --mode=0755 --parents /etc/entrypoint.d/ /etc/healthcheck.d/ /usr/share/ca-certificates/docker/
+RUN mkdir --mode=0755 --parents /usr/share/ca-certificates/docker/
 COPY entrypoint.ca-certificates /etc/entrypoint.d/00ca-certificates
 
-HEALTHCHECK CMD /sbin/healthcheck
+HEALTHCHECK CMD /usr/sbin/healthcheck
 
-ENTRYPOINT ["/sbin/entrypoint"]
+ENTRYPOINT ["/usr/sbin/entrypoint"]
 CMD ["/bin/bash"]

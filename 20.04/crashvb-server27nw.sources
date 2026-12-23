@@ -1,0 +1,5 @@
+Types: deb
+URIs: https://ppa.launchpadcontent.net/crashvb/server27nw/ubuntu/
+Suites: focal
+Components: main
+Signed-By: /usr/share/keyrings/crashvb-server27nw.gpg
