@@ -15,6 +15,8 @@ It is intended to be as minimalistic as possible, while still:
 * Assisting with debian package deployment.
 * Supporting organization-wide customizations.
 
+The [Server27NW PPA](https://launchpad.net/~crashvb/+archive/ubuntu/server27nw) supplies `docker-apt`, `docker-entrypoint`, and `docker-healthcheck`. The entrypoint and health check share `/usr/lib/entrypoint.sh`.
+
 ## Docker "entrypoint" Best Practices
 
 Two instructions control what process is spawned when a docker container is created: <tt>ENTRYPOINT</tt> and <tt>CMD</tt>. The full documentation for these, and other instructions is [available online](https://docs.docker.com/reference/builder/), and it is *strongly* recommended that it is reviewed prior to creating Dockerfiles.
@@ -31,7 +33,7 @@ NOTE: Although launching multiple processes using the entrypoint is possible, it
 
 ### Entrypoint Script
 
-The emedded entrypoint script is located at `/sbin/entrypoint` and performs the following actions:
+The packaged entrypoint script is located at `/usr/sbin/entrypoint` and performs the following actions:
 
 1. All scripts in `/etc/entrypoint.d/` are executed.
 2. The file `$EP_RUN` is created.
@@ -82,13 +84,13 @@ fi
 
 #### ca-certificates
 
-The embedded entrypoint script is located at `/etc/entrypoint.d/ca-certificates` and performs the following actions:
+The embedded entrypoint script is located at `/etc/entrypoint.d/00ca-certificates` and performs the following actions:
 
 1. Certificates located in `/usr/share/ca-certificates/docker/` are deployted into the containers trust store.
 
 ### Healthcheck Script
 
-The emedded healthcheck script is located at `/sbin/healthcheck` and performs the following actions:
+The packaged healthcheck script is located at `/usr/sbin/healthcheck` and performs the following actions:
 
 1. If the container has not finished initializing, the script returns success.
 2. Scripts in `/etc/healthcheck.d/` are executed, aborting after the first failure.
@@ -147,16 +149,18 @@ As of yet, this images does not contain any customizations; however, in the futu
 /
 ├─ etc/
 │  ├─ entrypoint.d/
+│  │  └─ 00ca-certificates
 │  └─ healthcheck.d/
-├─ sbin/
-│  ├─ apt-add-repo
-│  ├─ docker-apt
-│  ├─ docker-apt-clean
-│  ├─ docker-apt-install
-│  ├─ entrypoint
-│  ├─ entrypoint.ca-certificates
-│  └─ healthcheck
 ├─ usr/
+│  ├─ lib/
+│  │  └─ entrypoint.sh
+│  ├─ sbin/
+│  │  ├─ apt-add-repo
+│  │  ├─ docker-apt
+│  │  ├─ docker-apt-clean
+│  │  ├─ docker-apt-install
+│  │  ├─ entrypoint
+│  │  └─ healthcheck
 │  └─ share/
 │     └─ ca-certificates/
 │        └─ docker/
